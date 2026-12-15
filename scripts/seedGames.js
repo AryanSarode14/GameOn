@@ -43,6 +43,20 @@ const half = (lo, hi) => {
   const s = int(lo * 2, hi * 2);
   return [Math.floor(s / 2), (s % 2) * 30];
 };
+const sample = (a, n) => {
+  const b = [...a];
+  for (let i = b.length - 1; i > 0; i--) {
+    const j = int(0, i);
+    [b[i], b[j]] = [b[j], b[i]];
+  }
+  return b.slice(0, n);
+};
+const playerCount = (spots) => {
+  const r = Math.random();
+  if (r < 0.1) return spots;
+  if (r < 0.7) return Math.min(int(1, 3), spots);
+  return 0;
+};
 const isWeekend = (d) => d.getDay() === 0 || d.getDay() === 6;
 const time = (d) => {
   if (isWeekend(d)) return Math.random() < 0.5 ? half(8, 11.5) : half(12, 16.5);
@@ -58,7 +72,7 @@ const days = Array.from(
 const dayPairs = days.map((d) => [d, isWeekend(d) ? 1.5 : 1]);
 const courtPairs = COURTS.map((c) => [c, WEIGHTS[c.court] ?? 5]);
 
-const game = (host, now) => {
+const game = (host, now, users) => {
   let c, d, h, m;
   if (Math.random() < 0.15) {
     const r = pick(REGULARS);
@@ -70,6 +84,14 @@ const game = (host, now) => {
     d = weighted(dayPairs);
     [h, m] = time(d);
   }
+  const spotsNeeded = int(
+    ...weighted([
+      [[2, 5], 75],
+      [[6, 10], 20],
+      [[1, 1], 5],
+    ]),
+  );
+  const pool = users.filter((u) => !u._id.equals(host._id));
   return {
     sport: pick(c.sports),
     court: c.court,
@@ -80,13 +102,8 @@ const game = (host, now) => {
       [SKILLS[1], 50],
       [SKILLS[2], 25],
     ]),
-    spotsNeeded: int(
-      ...weighted([
-        [[2, 5], 75],
-        [[6, 10], 20],
-        [[1, 1], 5],
-      ]),
-    ),
+    spotsNeeded,
+    players: sample(pool, playerCount(spotsNeeded)).map((u) => u._id),
     notes: Math.random() < 0.4 ? "" : pick(NOTES),
     hostId: host._id,
     hostName: host.username,
@@ -112,6 +129,7 @@ const seed = async (db) => {
     game(
       demo1 && i < DEMO1_GAMES ? demo1 : pick(others.length ? others : users),
       now,
+      users,
     ),
   );
   const games = db.collection("games");

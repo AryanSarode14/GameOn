@@ -8,6 +8,8 @@ import {
   updateGame,
   deleteGame,
   popularSlots,
+  joinGame,
+  leaveGame,
 } from "../db/gamesDB.js";
 
 const router = express.Router();
@@ -148,6 +150,31 @@ const requireHost = async (req, res, next) => {
   next();
 };
 
+const isPlayer = (game, user) =>
+  !!user && (game.players ?? []).some((p) => p.equals(user._id));
+const toPublic = ({ players = [], ...game }, user) => ({
+  ...game,
+  playersCount: players.length,
+  joined: isPlayer({ players }, user),
+});
+const joinError = (game, user) => {
+  if (game.hostId.equals(user._id)) return "You can't join your own game";
+  if (isPlayer(game, user)) return "You've already joined this game";
+  if (game.date <= new Date()) return "This game has already started";
+  return "This game is full";
+};
+const leaveError = (game, user) =>
+  isPlayer(game, user)
+    ? "This game has already started"
+    : "You haven't joined this game";
+const rsvp = (change, why) => async (req, res) => {
+  const game = await change(req.params.id, req.user._id);
+  if (game) return res.json(toPublic(game, req.user));
+  const found = await getGame(req.params.id);
+  if (!found) return notFound(res);
+  res.status(409).json({ error: why(found, req.user) });
+};
+
 router.get("/options", (req, res) =>
   res.json({ sports: SPORTS, skills: SKILLS, courts: COURTS }),
 );
@@ -180,31 +207,40 @@ router.get("/", async (req, res) => {
     return res.status(401).json({ error: "Login required" });
   const { filters, page, errors } = checkQuery(req.query, req.user);
   if (errors.length) return res.status(400).json({ errors });
-  res.json(await listGames(filters, page));
+  const data = await listGames(filters, page);
+  res.json({ ...data, items: data.items.map((g) => toPublic(g, req.user)) });
 });
 
 router.get("/:id", async (req, res) => {
   const game = await getGame(req.params.id);
-  game ? res.json(game) : notFound(res);
+  game ? res.json(toPublic(game, req.user)) : notFound(res);
 });
 
 router.post("/", requireLogin, async (req, res) => {
   const { fields, errors } = check(req.body ?? {});
   if (errors.length) return res.status(400).json({ errors });
-  res.status(201).json(await createGame(req.user, fields));
+  res.status(201).json(toPublic(await createGame(req.user, fields), req.user));
 });
 
 router.put("/:id", requireLogin, requireHost, async (req, res) => {
   const { fields, errors } = check(req.body ?? {}, req.game);
+  const joined = req.game.players?.length ?? 0;
+  if (fields.spotsNeeded < joined)
+    errors.push(
+      `Spots needed can't be less than the ${joined} ${joined === 1 ? "player" : "players"} who joined`,
+    );
   if (!errors.length && !Object.keys(fields).length)
     errors.push("No fields to update");
   if (errors.length) return res.status(400).json({ errors });
   const game = await updateGame(req.params.id, fields);
-  game ? res.json(game) : notFound(res);
+  game ? res.json(toPublic(game, req.user)) : notFound(res);
 });
 
 router.delete("/:id", requireLogin, requireHost, async (req, res) => {
   (await deleteGame(req.params.id)) ? res.sendStatus(204) : notFound(res);
 });
+
+router.post("/:id/join", requireLogin, rsvp(joinGame, joinError));
+router.delete("/:id/join", requireLogin, rsvp(leaveGame, leaveError));
 
 export default router;

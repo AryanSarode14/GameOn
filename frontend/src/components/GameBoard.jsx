@@ -142,7 +142,14 @@ function GameBoard() {
               <GameCard
                 game={g}
                 isHost={user?._id === g.hostId}
+                loggedIn={!!user}
                 onDelete={() => setReloads((n) => n + 1)}
+                onUpdate={(next) =>
+                  setResult((r) => ({
+                    ...r,
+                    items: r.items.map((x) => (x._id === next._id ? next : x)),
+                  }))
+                }
               />
             </li>
           ))}

@@ -31,20 +31,21 @@
 
 .game-card-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 1rem;
   margin-top: auto;
   padding-top: 0.5rem;
 }
 
-.game-card-actions a {
-  padding: 0.5rem 0.25rem;
+.game-card-login {
+  display: inline-block;
+  padding: var(--space-2) var(--space-1);
 }
 
-.game-card-actions button {
-  background: transparent;
-  border: 1px solid var(--error-text);
-  color: var(--error-text);
+.game-card-full {
+  color: var(--muted);
+  font-weight: 600;
 }
 
 .game-card .alert {

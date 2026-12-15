@@ -48,6 +48,7 @@ export const createGame = async (user, doc) => {
     ...doc,
     hostId: user._id,
     hostName: user.username,
+    players: [],
     createdAt: new Date(),
   };
   const { insertedId } = await (await games()).insertOne(d);
@@ -68,6 +69,34 @@ export const deleteGame = async (id) => {
   const _id = oid(id);
   if (!_id) return false;
   return (await (await games()).deleteOne({ _id })).deletedCount === 1;
+};
+
+export const joinGame = async (id, userId) => {
+  const _id = oid(id);
+  if (!_id) return null;
+  return (await games()).findOneAndUpdate(
+    {
+      _id,
+      hostId: { $ne: userId },
+      players: { $ne: userId },
+      date: { $gt: new Date() },
+      $expr: {
+        $lt: [{ $size: { $ifNull: ["$players", []] } }, "$spotsNeeded"],
+      },
+    },
+    { $addToSet: { players: userId } },
+    { returnDocument: "after" },
+  );
+};
+
+export const leaveGame = async (id, userId) => {
+  const _id = oid(id);
+  if (!_id) return null;
+  return (await games()).findOneAndUpdate(
+    { _id, players: userId, date: { $gt: new Date() } },
+    { $pull: { players: userId } },
+    { returnDocument: "after" },
+  );
 };
 
 const tz = "America/New_York";
