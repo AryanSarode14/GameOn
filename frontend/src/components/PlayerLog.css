@@ -12,6 +12,10 @@
   padding: 0.5rem 0.25rem;
 }
 
+.player-log .notice {
+  margin: 0 0 var(--space-4);
+}
+
 .player-log > .alert {
   margin-bottom: 1rem;
 }

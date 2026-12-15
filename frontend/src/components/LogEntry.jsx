@@ -1,6 +1,6 @@
 import "./LogEntry.css";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import PropTypes from "prop-types";
 
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
@@ -13,6 +13,7 @@ const when = (d) =>
 function LogEntry({ entry, onDelete }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const { search } = useLocation();
   const { _id, sport, date, location, durationMin, result, rating, notes } =
     entry;
   const title = `${cap(sport)} at ${location}`;
@@ -49,6 +50,7 @@ function LogEntry({ entry, onDelete }) {
       <div className="log-entry-actions">
         <Link
           to={`/log/${_id}/edit`}
+          state={{ back: search }}
           className="btn-secondary"
           aria-label={`Edit ${title}`}
         >

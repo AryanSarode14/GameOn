@@ -1,6 +1,6 @@
 import "./LogForm.css";
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { SPORTS, RESULTS } from "../logOptions.js";
 import useBodySport from "../useBodySport.js";
 import usePageTitle from "../usePageTitle.js";
@@ -32,6 +32,8 @@ function LogForm() {
   const { id } = useParams();
   const key = id ?? "new";
   const navigate = useNavigate();
+  const from = useLocation().state?.back;
+  const back = `/log${typeof from === "string" && from.startsWith("?") ? from : ""}`;
   const [loaded, setLoaded] = useState({ key: null, status: "loading" });
   const [draft, setDraft] = useState({ key: null, form: empty });
   const [errors, setErrors] = useState({ key: null, list: [] });
@@ -84,7 +86,7 @@ function LogForm() {
       <div className="log-form">
         <h1>Edit log entry</h1>
         <p>
-          Entry not found. <Link to="/log">Back to your log</Link>
+          Entry not found. <Link to={back}>Back to your log</Link>
         </p>
       </div>
     );
@@ -93,7 +95,7 @@ function LogForm() {
       <div className="log-form">
         <h1>Edit log entry</h1>
         <p className="alert" role="alert">
-          Couldn&apos;t load this entry. <Link to="/log">Back to your log</Link>
+          Couldn&apos;t load this entry. <Link to={back}>Back to your log</Link>
         </p>
       </div>
     );
@@ -121,7 +123,11 @@ function LogForm() {
           body: JSON.stringify(body),
         },
       );
-      if (res.ok) return navigate("/log", { replace: true });
+      if (res.ok)
+        return navigate(back, {
+          replace: true,
+          state: { message: id ? "Entry updated." : "Entry added." },
+        });
       const data = await res.json().catch(() => ({}));
       setErrors({
         key,
@@ -237,7 +243,7 @@ function LogForm() {
           <button type="submit" className="btn-primary" disabled={busy}>
             {busy ? "Saving…" : id ? "Save changes" : "Save entry"}
           </button>
-          <Link to="/log" className="btn-secondary">
+          <Link to={back} className="btn-secondary">
             Cancel
           </Link>
         </div>
