@@ -2,6 +2,7 @@ import "./PlayerStats.css";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Chart from "chart.js/auto";
+import usePageTitle from "../usePageTitle.js";
 
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const cssVar = (name) =>
@@ -31,6 +32,7 @@ function PlayerStats() {
     error: "",
   });
   const canvasRef = useRef(null);
+  usePageTitle("My Stats");
 
   useEffect(() => {
     let ignore = false;
@@ -198,6 +200,28 @@ function PlayerStats() {
                 aria-label={`Bar chart of hours played per month, with a line for win rate. ${summary(data.byMonth)}`}
               />
             </div>
+            <table className="player-stats-table" aria-labelledby="ps-chart">
+              <thead>
+                <tr>
+                  <th scope="col">Month</th>
+                  <th scope="col" className="player-stats-num">
+                    Hours
+                  </th>
+                  <th scope="col" className="player-stats-num">
+                    Win rate
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.byMonth.map((m) => (
+                  <tr key={m.month}>
+                    <td>{monthName(m.month, spansYears(data.byMonth))}</td>
+                    <td className="player-stats-num">{m.hours}</td>
+                    <td className="player-stats-num">{m.winRate}%</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </section>
         </>
       )}

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { SPORTS, RESULTS } from "../logOptions.js";
 import useBodySport from "../useBodySport.js";
+import usePageTitle from "../usePageTitle.js";
 
 const pad = (n) => String(n).padStart(2, "0");
 const toLocal = (d) =>
@@ -41,6 +42,7 @@ function LogForm() {
   const form = draft.key === key ? draft.form : empty;
   const list = errors.key === key ? errors.list : [];
   useBodySport(status === "ready" ? form.sport : "");
+  usePageTitle(id ? "Edit log entry" : "Log a game");
 
   useEffect(() => {
     if (errors.key === key && errors.list.length) alertRef.current.focus();
@@ -70,18 +72,30 @@ function LogForm() {
     };
   }, [id]);
 
-  if (status === "loading") return <p role="status">Loading…</p>;
+  if (status === "loading")
+    return (
+      <div className="log-form">
+        <h1>Edit log entry</h1>
+        <p role="status">Loading…</p>
+      </div>
+    );
   if (status === "notFound")
     return (
-      <p>
-        Entry not found. <Link to="/log">Back to your log</Link>
-      </p>
+      <div className="log-form">
+        <h1>Edit log entry</h1>
+        <p>
+          Entry not found. <Link to="/log">Back to your log</Link>
+        </p>
+      </div>
     );
   if (status === "failed")
     return (
-      <p className="alert" role="alert">
-        Couldn&apos;t load this entry. <Link to="/log">Back to your log</Link>
-      </p>
+      <div className="log-form">
+        <h1>Edit log entry</h1>
+        <p className="alert" role="alert">
+          Couldn&apos;t load this entry. <Link to="/log">Back to your log</Link>
+        </p>
+      </div>
     );
 
   function change(e) {

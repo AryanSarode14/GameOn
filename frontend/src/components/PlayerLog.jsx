@@ -5,6 +5,7 @@ import LogFilters from "./LogFilters.jsx";
 import LogEntry from "./LogEntry.jsx";
 import Pagination from "./Pagination.jsx";
 import useBodySport from "../useBodySport.js";
+import usePageTitle from "../usePageTitle.js";
 
 const noFilters = { sport: "", result: "", from: "", to: "" };
 const dayStart = (d) => new Date(`${d}T00:00`).toISOString();
@@ -33,6 +34,7 @@ function PlayerLog() {
   ).toString();
   const reqKey = `${query}#${reloads}`;
   useBodySport(filters.sport);
+  usePageTitle("Player Log");
 
   useEffect(() => {
     let ignore = false;

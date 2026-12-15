@@ -64,6 +64,9 @@ function LogEntry({ entry, onDelete }) {
           {busy ? "Deleting…" : "Delete"}
         </button>
       </div>
+      <p className="log-entry-status" role="status">
+        {busy ? `Deleting ${title}…` : ""}
+      </p>
       {error && (
         <p className="alert" role="alert">
           {error}
