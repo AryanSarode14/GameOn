@@ -155,7 +155,7 @@ function GameBoard() {
         <Link
           to="/games/new"
           state={{ back: location.search }}
-          className="game-board-post"
+          className="btn-primary"
         >
           Post a game
         </Link>

@@ -8,16 +8,8 @@
   gap: 0.5rem 1.5rem;
 }
 
-.game-board-links a {
+.game-board-links a:not(.btn-primary) {
   padding: 0.5rem 0.25rem;
-}
-
-.game-board-links .game-board-post {
-  padding: 0.5rem 1rem;
-  border-radius: var(--radius-pill);
-  background: var(--accent);
-  color: var(--accent-text);
-  text-decoration: none;
 }
 
 .game-board .alert {
