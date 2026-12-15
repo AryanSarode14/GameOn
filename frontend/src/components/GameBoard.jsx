@@ -1,6 +1,11 @@
 import "./GameBoard.css";
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from "react-router-dom";
 import { useUser } from "../context/UserContext.jsx";
 import GameFilters from "./GameFilters.jsx";
 import GameCard from "./GameCard.jsx";
@@ -8,23 +13,27 @@ import Pagination from "./Pagination.jsx";
 import useBodySport from "../useBodySport.js";
 import usePageTitle from "../usePageTitle.js";
 
-const noFilters = {
-  sport: "",
-  neighborhood: "",
-  court: "",
-  skill: "",
-  from: "",
-  to: "",
-  mine: "",
-};
+const KEYS = ["sport", "neighborhood", "court", "skill", "from", "to", "mine"];
+const toParams = (filters, page) =>
+  Object.fromEntries(
+    Object.entries({ ...filters, page: page > 1 ? String(page) : "" }).filter(
+      ([, v]) => v,
+    ),
+  );
 
 function GameBoard() {
   const { user } = useUser();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
   const [options, setOptions] = useState(null);
   const [optionsFailed, setOptionsFailed] = useState(false);
-  const [filters, setFilters] = useState(noFilters);
-  const [page, setPage] = useState(1);
   const [reloads, setReloads] = useState(0);
+  const [notice, setNotice] = useState(() => ({
+    text: location.state?.message ?? "",
+    focus: false,
+  }));
+  const noticeRef = useRef(null);
   const [result, setResult] = useState({
     key: null,
     items: [],
@@ -32,6 +41,9 @@ function GameBoard() {
     errors: [],
   });
 
+  const filters = Object.fromEntries(KEYS.map((k) => [k, params.get(k) ?? ""]));
+  const rawPage = params.get("page") ?? "";
+  const page = /^[1-9]\d{0,5}$/.test(rawPage) ? Number(rawPage) : 1;
   const query = new URLSearchParams(
     Object.entries({
       ...filters,
@@ -40,8 +52,17 @@ function GameBoard() {
     }).filter(([, v]) => v),
   ).toString();
   const reqKey = `${query}#${reloads}`;
+  const incoming = location.state?.message;
   useBodySport(filters.sport);
   usePageTitle("Game Board");
+
+  useEffect(() => {
+    if (incoming) navigate({ search: location.search }, { replace: true });
+  }, [incoming, location.search, navigate]);
+
+  useEffect(() => {
+    if (notice.focus) noticeRef.current?.focus();
+  }, [notice]);
 
   useEffect(() => {
     let ignore = false;
@@ -67,7 +88,14 @@ function GameBoard() {
           return fail(
             data.errors ?? [data.error ?? "Couldn't load games. Try again."],
           );
-        if (!data.items.length && page > 1) return setPage(page - 1);
+        if (!data.items.length && page > 1)
+          return setParams(
+            (prev) => {
+              prev.set("page", String(page - 1));
+              return prev;
+            },
+            { replace: true },
+          );
         setResult({
           key: reqKey,
           items: data.items,
@@ -82,27 +110,53 @@ function GameBoard() {
     return () => {
       ignore = true;
     };
-  }, [reqKey, query, page]);
+  }, [reqKey, query, page, setParams]);
 
   const loading = result.key !== reqKey;
   const { items, totalPages, errors } = result;
+  const clearNotice = () => setNotice({ text: "", focus: false });
 
   function changeFilters(next) {
-    setFilters(next);
-    setPage(1);
+    setParams(toParams(next, 1), { replace: true });
+    clearNotice();
   }
 
   function changePage(p) {
-    setPage(p);
+    setParams(toParams(filters, p));
+    clearNotice();
     window.scrollTo(0, 0);
+  }
+
+  function deleted() {
+    setNotice({ text: "Game deleted.", focus: true });
+    setReloads((n) => n + 1);
   }
 
   return (
     <div className="game-board">
       <h1>Game Board</h1>
       <p>Find a pickup game near you, or post your own.</p>
+      <div role="status">
+        {notice.text && (
+          <p className="notice" tabIndex={-1} ref={noticeRef}>
+            {notice.text}
+            {user && filters.mine !== "1" && (
+              <>
+                {" "}
+                <Link to="/games?mine=1" onClick={clearNotice}>
+                  Show my games
+                </Link>
+              </>
+            )}
+          </p>
+        )}
+      </div>
       <p className="game-board-links">
-        <Link to="/games/new" className="game-board-post">
+        <Link
+          to="/games/new"
+          state={{ back: location.search }}
+          className="game-board-post"
+        >
           Post a game
         </Link>
         <Link to="/games/insights">Popular times</Link>
@@ -143,7 +197,7 @@ function GameBoard() {
                 game={g}
                 isHost={user?._id === g.hostId}
                 loggedIn={!!user}
-                onDelete={() => setReloads((n) => n + 1)}
+                onDelete={deleted}
                 onUpdate={(next) =>
                   setResult((r) => ({
                     ...r,

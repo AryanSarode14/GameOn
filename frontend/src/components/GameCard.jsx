@@ -82,6 +82,7 @@ function GameCard({ game, isHost, loggedIn, onDelete, onUpdate }) {
       <>
         <Link
           to={`/games/${_id}/edit`}
+          state={{ back: location.search }}
           className="btn-secondary"
           aria-label={`Edit ${title}`}
         >

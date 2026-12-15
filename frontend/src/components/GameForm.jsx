@@ -1,6 +1,6 @@
 import "./GameForm.css";
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useUser } from "../context/UserContext.jsx";
 import useBodySport from "../useBodySport.js";
 import usePageTitle from "../usePageTitle.js";
@@ -30,6 +30,9 @@ function GameForm() {
   const { id } = useParams();
   const { user } = useUser();
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = location.state?.back;
+  const back = `/games${typeof from === "string" && from.startsWith("?") ? from : ""}`;
   const [options, setOptions] = useState(null);
   const [form, setForm] = useState(empty);
   const [status, setStatus] = useState("loading");
@@ -86,13 +89,13 @@ function GameForm() {
   if (status === "notFound")
     return (
       <p>
-        Game not found. <Link to="/games">Back to games</Link>
+        Game not found. <Link to={back}>Back to games</Link>
       </p>
     );
   if (status === "notHost")
     return (
       <p>
-        Only the host can edit this game. <Link to="/games">Back to games</Link>
+        Only the host can edit this game. <Link to={back}>Back to games</Link>
       </p>
     );
   if (status === "failed")
@@ -134,7 +137,11 @@ function GameForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
-      if (res.ok) return navigate("/games", { replace: true });
+      if (res.ok)
+        return navigate(back, {
+          replace: true,
+          state: { message: id ? "Game updated." : "Game posted." },
+        });
       const data = await res.json().catch(() => ({}));
       setErrors(
         data.errors ?? [data.error ?? "Something went wrong. Try again."],
@@ -252,7 +259,7 @@ function GameForm() {
           <button type="submit" disabled={busy}>
             {submitLabel}
           </button>
-          <Link to="/games">Cancel</Link>
+          <Link to={back}>Cancel</Link>
         </div>
         {errors.length > 0 && (
           <div className="alert" role="alert" tabIndex={-1} ref={alertRef}>

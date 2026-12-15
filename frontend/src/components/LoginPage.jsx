@@ -22,8 +22,15 @@ function LoginPage() {
   }, [errors.register]);
 
   if (loading) return <p role="status">Loading…</p>;
+  const from = location.state?.from;
   if (user)
-    return <Navigate to={location.state?.from?.pathname ?? "/games"} replace />;
+    return (
+      <Navigate
+        to={from ? `${from.pathname}${from.search}` : "/games"}
+        state={from?.state}
+        replace
+      />
+    );
 
   async function submit(e, form) {
     e.preventDefault();
