@@ -69,6 +69,7 @@ function PlayerStats() {
     const yr = spansYears(months);
     const text = cssVar("--text");
     const grid = cssVar("--border");
+    Chart.defaults.font.family = cssVar("--font-body");
     const chart = new Chart(canvasRef.current, {
       type: "bar",
       data: {
