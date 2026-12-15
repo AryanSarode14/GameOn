@@ -52,16 +52,6 @@
   padding-top: 0.5rem;
 }
 
-.log-entry .log-entry-actions a {
-  padding: 0.5rem 0.25rem;
-}
-
-.log-entry .log-entry-actions button {
-  background: transparent;
-  border: 1px solid var(--error-text);
-  color: var(--error-text);
-}
-
 .log-entry .alert {
   margin-top: 0.5rem;
 }

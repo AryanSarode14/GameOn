@@ -220,10 +220,12 @@ function LogForm() {
         />
 
         <div className="log-form-actions">
-          <button type="submit" disabled={busy}>
+          <button type="submit" className="btn-primary" disabled={busy}>
             {busy ? "Saving…" : id ? "Save changes" : "Save entry"}
           </button>
-          <Link to="/log">Cancel</Link>
+          <Link to="/log" className="btn-secondary">
+            Cancel
+          </Link>
         </div>
         {list.length > 0 && (
           <div className="alert" role="alert" tabIndex={-1} ref={alertRef}>

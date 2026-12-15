@@ -148,7 +148,9 @@ function PlayerStats() {
       {status === "ready" && !t.games && (
         <p>
           Log a few games to see your stats.{" "}
-          <Link to="/log/new">Log a game</Link>
+          <Link to="/log/new" className="btn-primary">
+            Log a game
+          </Link>
         </p>
       )}
       {status === "ready" && t.games > 0 && (

@@ -17,9 +17,6 @@
 
 .log-filters button {
   justify-self: start;
-  background: transparent;
-  border: 1px solid var(--accent);
-  color: var(--accent);
 }
 
 @media (min-width: 640px) {

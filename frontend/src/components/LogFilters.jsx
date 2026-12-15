@@ -70,7 +70,7 @@ function LogFilters({ filters, onChange }) {
           onChange={change}
         />
       </div>
-      <button type="button" onClick={clear}>
+      <button type="button" className="btn-secondary" onClick={clear}>
         Clear
       </button>
     </form>

@@ -83,7 +83,7 @@ function PlayerLog() {
       <h1>Player Log</h1>
       <p>Every game you log is private to you.</p>
       <p className="player-log-links">
-        <Link to="/log/new" className="player-log-add">
+        <Link to="/log/new" className="btn-primary">
           Add an entry
         </Link>
         <Link to="/log/stats">See my stats</Link>

@@ -47,11 +47,16 @@ function LogEntry({ entry, onDelete }) {
       </p>
       {notes && <p className="log-entry-notes">{notes}</p>}
       <div className="log-entry-actions">
-        <Link to={`/log/${_id}/edit`} aria-label={`Edit ${title}`}>
+        <Link
+          to={`/log/${_id}/edit`}
+          className="btn-secondary"
+          aria-label={`Edit ${title}`}
+        >
           Edit
         </Link>
         <button
           type="button"
+          className="btn-danger"
           onClick={remove}
           disabled={busy}
           aria-label={`Delete ${title}`}
