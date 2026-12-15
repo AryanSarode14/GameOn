@@ -24,6 +24,22 @@
   color: var(--muted);
 }
 
+.game-card-skill {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+.game-card-badge {
+  padding: 0 var(--space-2);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-pill);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .game-card-notes {
   white-space: pre-line;
   overflow-wrap: anywhere;

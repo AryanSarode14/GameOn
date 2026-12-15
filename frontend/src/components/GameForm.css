@@ -25,15 +25,22 @@
 }
 
 .game-form-radio {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto 1fr;
   align-items: center;
-  gap: 0.5rem;
+  column-gap: var(--space-2);
   padding: 0.25rem 0;
 }
 
 .game-form-radio input {
   width: auto;
   margin: 0;
+}
+
+.game-form-hint {
+  grid-column: 2;
+  font-size: 0.875rem;
+  color: var(--muted);
 }
 
 .game-form-card select:disabled {

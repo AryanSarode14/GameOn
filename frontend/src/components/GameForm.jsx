@@ -9,6 +9,11 @@ const pad = (n) => String(n).padStart(2, "0");
 const toLocalInput = (d) =>
   `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
+const SKILL_HINTS = {
+  beginner: "New or casual",
+  intermediate: "Play regularly",
+  advanced: "Competitive",
+};
 const empty = {
   sport: "",
   court: "",
@@ -225,14 +230,20 @@ function GameForm() {
                 value={s}
                 checked={form.skillLevel === s}
                 onChange={change}
+                aria-describedby={SKILL_HINTS[s] && `gf-skill-${s}-hint`}
                 required
               />
               <label htmlFor={`gf-skill-${s}`}>{cap(s)}</label>
+              {SKILL_HINTS[s] && (
+                <span id={`gf-skill-${s}-hint`} className="game-form-hint">
+                  {SKILL_HINTS[s]}
+                </span>
+              )}
             </div>
           ))}
         </fieldset>
 
-        <label htmlFor="gf-spots">Spots needed</label>
+        <label htmlFor="gf-spots">Players needed (not counting you)</label>
         <input
           id="gf-spots"
           name="spotsNeeded"
@@ -256,10 +267,12 @@ function GameForm() {
         />
 
         <div className="game-form-actions">
-          <button type="submit" disabled={busy}>
+          <button type="submit" className="btn-primary" disabled={busy}>
             {submitLabel}
           </button>
-          <Link to={back}>Cancel</Link>
+          <Link to={back} className="btn-secondary">
+            Cancel
+          </Link>
         </div>
         {errors.length > 0 && (
           <div className="alert" role="alert" tabIndex={-1} ref={alertRef}>

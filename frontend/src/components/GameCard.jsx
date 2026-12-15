@@ -32,6 +32,10 @@ function GameCard({ game, isHost, loggedIn, onDelete, onUpdate }) {
   } = game;
   const title = `${cap(sport)} at ${court}`;
   const left = Math.max(spotsNeeded - playersCount, 0);
+  const badge =
+    left === 0
+      ? "Full"
+      : `${left} of ${spotsNeeded} ${spotsNeeded === 1 ? "spot" : "spots"} left`;
 
   async function remove() {
     if (!window.confirm("Delete this game?")) return;
@@ -116,9 +120,9 @@ function GameCard({ game, isHost, loggedIn, onDelete, onUpdate }) {
       <p>
         <time dateTime={date}>{when(date)}</time>
       </p>
-      <p>
-        {cap(skillLevel)} · {left} of {spotsNeeded}{" "}
-        {spotsNeeded === 1 ? "spot" : "spots"} left
+      <p className="game-card-skill">
+        {cap(skillLevel)}
+        <span className="game-card-badge">{badge}</span>
       </p>
       <p className="game-card-host">Hosted by {hostName}</p>
       {notes && <p className="game-card-notes">{notes}</p>}

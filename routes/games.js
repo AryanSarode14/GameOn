@@ -59,7 +59,7 @@ const rules = {
   ],
   spotsNeeded: [
     (v) => isInt(v, 1, 20),
-    "Spots needed must be a whole number from 1 to 20",
+    "Players needed must be a whole number from 1 to 20",
   ],
   notes: [
     (v) => isStr(v) && v.trim().length <= 300,
@@ -227,7 +227,7 @@ router.put("/:id", requireLogin, requireHost, async (req, res) => {
   const joined = req.game.players?.length ?? 0;
   if (fields.spotsNeeded < joined)
     errors.push(
-      `Spots needed can't be less than the ${joined} ${joined === 1 ? "player" : "players"} who joined`,
+      `Players needed can't be less than the ${joined} who already joined`,
     );
   if (!errors.length && !Object.keys(fields).length)
     errors.push("No fields to update");
