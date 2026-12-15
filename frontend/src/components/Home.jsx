@@ -1,7 +1,10 @@
 import "./Home.css";
 import { Link } from "react-router-dom";
+import usePageTitle from "../usePageTitle.js";
 
 function Home() {
+  usePageTitle("Home");
+
   return (
     <div className="home">
       <h1>GameOn</h1>

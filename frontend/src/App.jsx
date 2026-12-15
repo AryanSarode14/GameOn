@@ -1,7 +1,7 @@
 import "./App.css";
-import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { UserProvider } from "./context/UserContext.jsx";
-import NavBar from "./components/NavBar.jsx";
+import Layout from "./components/Layout.jsx";
 import RequireLogin from "./components/RequireLogin.jsx";
 import Home from "./components/Home.jsx";
 import LoginPage from "./components/LoginPage.jsx";
@@ -11,13 +11,13 @@ import GameInsights from "./components/GameInsights.jsx";
 import PlayerLog from "./components/PlayerLog.jsx";
 import LogForm from "./components/LogForm.jsx";
 import PlayerStats from "./components/PlayerStats.jsx";
+import NotFound from "./components/NotFound.jsx";
 
 function App() {
   return (
     <UserProvider>
       <BrowserRouter>
-        <NavBar />
-        <main>
+        <Layout>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/login" element={<LoginPage />} />
@@ -71,16 +71,9 @@ function App() {
                 </RequireLogin>
               }
             />
-            <Route
-              path="*"
-              element={
-                <p>
-                  Page not found. <Link to="/">Go to Home</Link>
-                </p>
-              }
-            />
+            <Route path="*" element={<NotFound />} />
           </Routes>
-        </main>
+        </Layout>
       </BrowserRouter>
     </UserProvider>
   );

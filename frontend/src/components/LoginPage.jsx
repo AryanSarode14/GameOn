@@ -2,10 +2,12 @@ import "./LoginPage.css";
 import { useEffect, useRef, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useUser } from "../context/UserContext.jsx";
+import usePageTitle from "../usePageTitle.js";
 
 function LoginPage() {
   const { user, setUser, loading } = useUser();
   const location = useLocation();
+  usePageTitle("Log in");
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState({ login: [], register: [] });
   const loginAlert = useRef(null);

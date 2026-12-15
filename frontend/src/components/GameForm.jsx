@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useUser } from "../context/UserContext.jsx";
 import useBodySport from "../useBodySport.js";
+import usePageTitle from "../usePageTitle.js";
 
 const pad = (n) => String(n).padStart(2, "0");
 const toLocalInput = (d) =>
@@ -39,6 +40,7 @@ function GameForm() {
   useBodySport(
     status === "ready" && loadedFor === (id ?? "new") ? form.sport : "",
   );
+  usePageTitle(id ? "Edit game" : "Post a game");
 
   useEffect(() => {
     if (errors.length) alertRef.current.focus();

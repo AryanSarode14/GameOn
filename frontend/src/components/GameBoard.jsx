@@ -6,6 +6,7 @@ import GameFilters from "./GameFilters.jsx";
 import GameCard from "./GameCard.jsx";
 import Pagination from "./Pagination.jsx";
 import useBodySport from "../useBodySport.js";
+import usePageTitle from "../usePageTitle.js";
 
 const noFilters = { sport: "", neighborhood: "", skill: "", from: "" };
 
@@ -28,6 +29,7 @@ function GameBoard() {
   ).toString();
   const reqKey = `${query}#${reloads}`;
   useBodySport(filters.sport);
+  usePageTitle("Game Board");
 
   useEffect(() => {
     let ignore = false;

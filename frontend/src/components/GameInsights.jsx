@@ -2,6 +2,7 @@ import "./GameInsights.css";
 import { useEffect, useRef, useState } from "react";
 import Chart from "chart.js/auto";
 import useBodySport from "../useBodySport.js";
+import usePageTitle from "../usePageTitle.js";
 
 const PLURAL = {
   Sun: "Sundays",
@@ -29,6 +30,7 @@ function GameInsights() {
   });
   const canvasRef = useRef(null);
   useBodySport(sport);
+  usePageTitle("Popular Times");
 
   const query = sport ? `?${new URLSearchParams({ sport })}` : "";
 
