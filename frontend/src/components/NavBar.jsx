@@ -54,7 +54,12 @@ function NavBar() {
           {user ? (
             <>
               <span>{user.username}</span>
-              <button type="button" onClick={handleLogout} disabled={busy}>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={handleLogout}
+                disabled={busy}
+              >
                 Log out
               </button>
               {error && (

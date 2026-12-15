@@ -2,6 +2,9 @@ import "./Home.css";
 import { Link } from "react-router-dom";
 import usePageTitle from "../usePageTitle.js";
 
+const SPORTS = ["basketball", "soccer", "tennis", "volleyball", "pickleball"];
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+
 function Home() {
   usePageTitle("Home");
 
@@ -11,6 +14,15 @@ function Home() {
       <p className="home-lead">
         Find pickup games in Boston and track whether you&apos;re improving.
       </p>
+
+      <h2>Sports</h2>
+      <ul className="home-sports">
+        {SPORTS.map((s) => (
+          <li key={s}>
+            <Link to={`/games?sport=${s}`}>{cap(s)}</Link>
+          </li>
+        ))}
+      </ul>
 
       <h2>How to use it</h2>
       <div className="home-pages">
