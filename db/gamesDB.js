@@ -14,11 +14,17 @@ const games = async () => {
 };
 const oid = (id) => (/^[0-9a-f]{24}$/i.test(id) ? new ObjectId(id) : null);
 
-export const listGames = async ({ sport, neighborhood, skill, from }, page) => {
+export const listGames = async (
+  { sport, neighborhood, court, skill, from, to, userId },
+  page,
+) => {
   const q = { date: { $gte: from ?? new Date() } };
+  if (to) q.date.$lt = to;
   if (sport) q.sport = sport;
   if (neighborhood) q.neighborhood = neighborhood;
+  if (court) q.court = court;
   if (skill) q.skillLevel = skill;
+  if (userId) q.$or = [{ hostId: userId }, { players: userId }];
   const c = await games();
   const [items, total] = await Promise.all([
     c

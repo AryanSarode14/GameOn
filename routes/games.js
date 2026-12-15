@@ -34,6 +34,8 @@ const bostonDay = (v) => {
     .find((p) => p.type === "timeZoneName").value;
   return new Date(`${v}T00:00:00${tz.slice(3)}`);
 };
+const nextDay = (v) =>
+  new Date(Date.parse(`${v}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
 const courtOf = (name) => COURTS.find((c) => c.court === name);
 const notFound = (res) => res.status(404).json({ error: "Not found" });
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -83,7 +85,17 @@ const check = (body, game) => {
   return { fields, errors };
 };
 
-const checkQuery = ({ sport, neighborhood, skill, from, page = "1" }) => {
+const checkQuery = (query, user) => {
+  const {
+    sport,
+    neighborhood,
+    court,
+    skill,
+    from,
+    to,
+    mine,
+    page = "1",
+  } = Object.fromEntries(Object.entries(query).filter(([, v]) => v !== ""));
   const errors = [];
   if (!isStr(page) || !/^[1-9]\d{0,5}$/.test(page))
     errors.push("Page must be a whole number from 1 to 999999");
@@ -91,17 +103,36 @@ const checkQuery = ({ sport, neighborhood, skill, from, page = "1" }) => {
     errors.push(rules.sport[1]);
   if (neighborhood !== undefined && !NEIGHBORHOODS.includes(neighborhood))
     errors.push(`Neighborhood must be one of: ${NEIGHBORHOODS.join(", ")}`);
+  const c = courtOf(court);
+  if (court !== undefined && !c) errors.push(rules.court[1]);
+  if (c && SPORTS.includes(sport) && !c.sports.includes(sport))
+    errors.push(`${c.court} doesn't offer ${sport}`);
+  if (
+    c &&
+    NEIGHBORHOODS.includes(neighborhood) &&
+    c.neighborhood !== neighborhood
+  )
+    errors.push(`${c.court} isn't in ${neighborhood}`);
   if (skill !== undefined && !SKILLS.includes(skill))
     errors.push(rules.skillLevel[1]);
   if (from !== undefined && !iso(from) && !day(from))
     errors.push("From must be a date (YYYY-MM-DD) or ISO timestamp");
+  if (to !== undefined && !day(to))
+    errors.push("To must be a date (YYYY-MM-DD)");
+  if (mine !== undefined && mine !== "1") errors.push("Mine must be 1");
   const start =
     from === undefined ? 0 : day(from) ? bostonDay(from) : new Date(from);
+  const end = day(to) ? bostonDay(nextDay(to)) : undefined;
+  if (end && from !== undefined && end <= start)
+    errors.push("To can't be before From");
   const filters = {
     sport,
     neighborhood,
+    court,
     skill,
     from: new Date(Math.max(start, Date.now())),
+    to: end,
+    userId: mine === "1" ? user?._id : undefined,
   };
   return { filters, page: Number(page), errors };
 };
@@ -145,7 +176,9 @@ router.get("/insights", async (req, res) => {
 });
 
 router.get("/", async (req, res) => {
-  const { filters, page, errors } = checkQuery(req.query);
+  if (req.query.mine === "1" && !req.isAuthenticated())
+    return res.status(401).json({ error: "Login required" });
+  const { filters, page, errors } = checkQuery(req.query, req.user);
   if (errors.length) return res.status(400).json({ errors });
   res.json(await listGames(filters, page));
 });

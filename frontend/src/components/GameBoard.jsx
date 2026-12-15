@@ -8,7 +8,15 @@ import Pagination from "./Pagination.jsx";
 import useBodySport from "../useBodySport.js";
 import usePageTitle from "../usePageTitle.js";
 
-const noFilters = { sport: "", neighborhood: "", skill: "", from: "" };
+const noFilters = {
+  sport: "",
+  neighborhood: "",
+  court: "",
+  skill: "",
+  from: "",
+  to: "",
+  mine: "",
+};
 
 function GameBoard() {
   const { user } = useUser();
@@ -25,7 +33,11 @@ function GameBoard() {
   });
 
   const query = new URLSearchParams(
-    Object.entries({ ...filters, page: String(page) }).filter(([, v]) => v),
+    Object.entries({
+      ...filters,
+      mine: user ? filters.mine : "",
+      page: String(page),
+    }).filter(([, v]) => v),
   ).toString();
   const reqKey = `${query}#${reloads}`;
   useBodySport(filters.sport);
@@ -100,6 +112,7 @@ function GameBoard() {
         <GameFilters
           filters={filters}
           options={options}
+          showMine={!!user}
           onChange={changeFilters}
         />
       )}
