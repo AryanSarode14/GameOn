@@ -18,7 +18,7 @@ GameOn helps Boston players find pickup basketball, soccer, tennis, volleyball a
 
 ## Authors
 
-- **Aaryan Nilesh Kathole**: Game Board (games collection, game CRUD, search with filters and pagination, Popular Times aggregation)
+- **Aaryan Nilesh Kathole**: Game Board (games collection, game CRUD, search with filters and pagination, join and leave, Popular Times aggregation) and the shared design system, layout and accessibility
 - **Aryan Sarode**: Player Log (playerLogs collection, log CRUD, history with filters and pagination, My Stats aggregation)
 - **Both**: Express server, MongoDB connection, Passport login, deployment
 
@@ -37,20 +37,30 @@ Each feature has its own MongoDB collection seeded with 1,200 synthetic records.
 | -------- | ----------- |
 | `demo1`  | `gameon123` |
 
-`demo1` hosts about 20 games and has about 300 Player Log entries, so every page has data. `demo2` to `demo20` use the same password.
+`demo1` hosts about 20 games, has joined others, and has about 300 Player Log entries, so every page has data. `demo2` to `demo20` use the same password. Seeded games have random demo players, so spots-left counts and full games look real.
 
 ## Features
 
-| Page                | Route                           | Login | What it does                                                                            |
-| ------------------- | ------------------------------- | ----- | --------------------------------------------------------------------------------------- |
-| Home                | `/`                             | No    | Explains each page and gives the demo login                                             |
-| Log in / Register   | `/login`                        | No    | Log in or create an account                                                             |
-| Game Board          | `/games`                        | No    | Browse upcoming games, filter by sport, neighborhood, skill level and date, 20 per page |
-| Post / Edit a game  | `/games/new`, `/games/:id/edit` | Yes   | Create a game; only its host can edit or delete it                                      |
-| Popular Times       | `/games/insights`               | No    | Busiest courts and time slots per sport, with a chart of games by hour                  |
-| Player Log          | `/log`                          | Yes   | Your private game history, filter by sport, result and date range, 20 per page          |
-| Log / Edit an entry | `/log/new`, `/log/:id/edit`     | Yes   | Record sport, date, location, duration, result, rating and notes                        |
-| My Stats            | `/log/stats`                    | Yes   | Games per sport, win rate, hours played and a monthly trend chart                       |
+| Page                | Route                           | Login            | What it does                                                                                                                                                                                                                     |
+| ------------------- | ------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Home                | `/`                             | No               | Explains each page, links to each of the five sports, and gives the demo login                                                                                                                                                   |
+| Log in / Register   | `/login`                        | No               | Log in or create an account                                                                                                                                                                                                      |
+| Game Board          | `/games`                        | No (Yes to join) | Browse upcoming games, filter by sport, neighborhood, court, skill level, date range and My games (hosting or joined). Filters and page stay in the URL. Join or leave a game with one click; cards show spots left. 20 per page |
+| Post / Edit a game  | `/games/new`, `/games/:id/edit` | Yes              | Create a game; only its host can edit or delete it. After saving or deleting you return to your filters with a confirmation message                                                                                              |
+| Popular Times       | `/games/insights`               | No               | Busiest courts and time slots per sport, with a chart of games by hour                                                                                                                                                           |
+| Player Log          | `/log`                          | Yes              | Your private game history, filter by sport, result and date range, 20 per page                                                                                                                                                   |
+| Log / Edit an entry | `/log/new`, `/log/:id/edit`     | Yes              | Record sport, date, location, duration, result, rating and notes                                                                                                                                                                 |
+| My Stats            | `/log/stats`                    | Yes              | Games per sport, win rate, hours played and a monthly trend chart                                                                                                                                                                |
+
+## Accessibility
+
+- A "Skip to main content" link is the first thing on every page
+- Focus moves to the page content when you change pages, and every page has its own title
+- Every form field has a label, and skill levels have short hints that screen readers read out
+- Success and error messages are announced to screen readers
+- A visible focus ring on every link and button
+- WCAG AA color contrast in light and dark mode
+- Mobile-first layout with no sideways scrolling
 
 ## Tech stack
 
@@ -100,7 +110,7 @@ Each feature has its own MongoDB collection seeded with 1,200 synthetic records.
 
    To generate a secret: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
 
-4. Seed the database (20 demo users, 1,200 games, 1,200 log entries):
+4. Seed the database (20 demo users, 1,200 games with demo players, 1,200 log entries):
 
    ```bash
    npm run seed
@@ -143,25 +153,29 @@ Express serves the built React app from `frontend/dist` on port 3000 (or `PORT`)
 
 ## API
 
-| Method | Route                   | Login | Does                                       |
-| ------ | ----------------------- | ----- | ------------------------------------------ |
-| POST   | `/api/auth/register`    | No    | Create an account and log in               |
-| POST   | `/api/auth/login`       | No    | Log in                                     |
-| POST   | `/api/auth/logout`      | No    | Log out                                    |
-| GET    | `/api/auth/me`          | No    | Current user or `null`                     |
-| GET    | `/api/games`            | No    | Upcoming games with filters and pagination |
-| GET    | `/api/games/options`    | No    | Sports, skill levels and courts            |
-| GET    | `/api/games/insights`   | No    | Popular courts and time slots              |
-| GET    | `/api/games/:id`        | No    | One game                                   |
-| POST   | `/api/games`            | Yes   | Create a game                              |
-| PUT    | `/api/games/:id`        | Host  | Update a game                              |
-| DELETE | `/api/games/:id`        | Host  | Delete a game                              |
-| GET    | `/api/playerLogs`       | Yes   | Your entries with filters and pagination   |
-| GET    | `/api/playerLogs/stats` | Yes   | Your stats aggregation                     |
-| GET    | `/api/playerLogs/:id`   | Yes   | One of your entries                        |
-| POST   | `/api/playerLogs`       | Yes   | Create an entry                            |
-| PUT    | `/api/playerLogs/:id`   | Yes   | Update your entry                          |
-| DELETE | `/api/playerLogs/:id`   | Yes   | Delete your entry                          |
+| Method | Route                   | Login | Does                                                                                                                   |
+| ------ | ----------------------- | ----- | ---------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/api/auth/register`    | No    | Create an account and log in                                                                                           |
+| POST   | `/api/auth/login`       | No    | Log in                                                                                                                 |
+| POST   | `/api/auth/logout`      | No    | Log out                                                                                                                |
+| GET    | `/api/auth/me`          | No    | Current user or `null`                                                                                                 |
+| GET    | `/api/games`            | No    | Upcoming games with filters and pagination (`sport`, `neighborhood`, `court`, `skill`, `from`, `to`, `mine=1`, `page`) |
+| GET    | `/api/games/options`    | No    | Sports, skill levels and courts                                                                                        |
+| GET    | `/api/games/insights`   | No    | Popular courts and time slots                                                                                          |
+| GET    | `/api/games/:id`        | No    | One game                                                                                                               |
+| POST   | `/api/games`            | Yes   | Create a game                                                                                                          |
+| PUT    | `/api/games/:id`        | Host  | Update a game                                                                                                          |
+| DELETE | `/api/games/:id`        | Host  | Delete a game                                                                                                          |
+| POST   | `/api/games/:id/join`   | Yes   | Join a game                                                                                                            |
+| DELETE | `/api/games/:id/join`   | Yes   | Leave a game                                                                                                           |
+| GET    | `/api/playerLogs`       | Yes   | Your entries with filters and pagination                                                                               |
+| GET    | `/api/playerLogs/stats` | Yes   | Your stats aggregation                                                                                                 |
+| GET    | `/api/playerLogs/:id`   | Yes   | One of your entries                                                                                                    |
+| POST   | `/api/playerLogs`       | Yes   | Create an entry                                                                                                        |
+| PUT    | `/api/playerLogs/:id`   | Yes   | Update your entry                                                                                                      |
+| DELETE | `/api/playerLogs/:id`   | Yes   | Delete your entry                                                                                                      |
+
+Game responses include `playersCount` and `joined` instead of the player list. `mine=1` needs a login.
 
 ## Project structure
 
