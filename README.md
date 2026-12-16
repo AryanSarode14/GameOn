@@ -13,7 +13,7 @@ GameOn helps Boston players find pickup basketball, soccer, tennis, volleyball a
 | Live site       | https://gameon-2ucs.onrender.com                                                                                                                  |
 | Design document | [docs/design-document.pdf](docs/design-document.pdf)                                                                                              |
 | Demo video      | [Watch on YouTube](https://www.youtube.com/watch?v=dkBTqAJpv5Y)                                                                                   |
-| Slides          | [Google Slides](https://docs.google.com/presentation/d/1aBiUPgfA5-VDxHJTkpT-aQJwcgvXqwraVT5oYH9HuUY/edit?usp=sharing)                             |     |
+| Slides          | [Google Slides](https://docs.google.com/presentation/d/1aBiUPgfA5-VDxHJTkpT-aQJwcgvXqwraVT5oYH9HuUY/edit?usp=sharing)                             |
 | Class           | [CS5610 Web Development](https://johnguerra.co/classes/webDevelopment_online_fall_2026/), Northeastern University, Prof. John Alexis Guerra Gomez |
 
 ## Authors
@@ -48,19 +48,62 @@ Each feature has its own MongoDB collection seeded with 1,200 synthetic records.
 | Game Board          | `/games`                        | No (Yes to join) | Browse upcoming games, filter by sport, neighborhood, court, skill level, date range and My games (hosting or joined). Filters and page stay in the URL. Join or leave a game with one click; cards show spots left. 20 per page |
 | Post / Edit a game  | `/games/new`, `/games/:id/edit` | Yes              | Create a game; only its host can edit or delete it. After saving or deleting you return to your filters with a confirmation message                                                                                              |
 | Popular Times       | `/games/insights`               | No               | Busiest courts and time slots per sport, with a chart of games by hour                                                                                                                                                           |
-| Player Log          | `/log`                          | Yes              | Your private game history, filter by sport, result and date range, 20 per page                                                                                                                                                   |
+| Player Log          | `/log`                          | Yes              | Your private game history, filter by sport, result and date range. Filters and page stay in the URL. After saving or deleting you return to your filters with a confirmation message. 20 per page                                |
 | Log / Edit an entry | `/log/new`, `/log/:id/edit`     | Yes              | Record sport, date, location, duration, result, rating and notes                                                                                                                                                                 |
-| My Stats            | `/log/stats`                    | Yes              | Games per sport, win rate, hours played and a monthly trend chart                                                                                                                                                                |
+| My Stats            | `/log/stats`                    | Yes              | Games per sport, win rate, hours played and a monthly trend chart, with the same data as a table                                                                                                                                 |
+
+## Design
+
+**Typography.** Oswald for display headings and the brand, Inter for body text, UI and chart labels, both loaded from Google Fonts. Oswald's narrow condensed forms contrast with Inter's open neutral shapes, so headings read as headings without relying on size alone. The scale steps clearly at each level: page `h1` scales with the viewport, section `h2` at 1.5rem, card `h2` at 1.35rem, `h3` at 1.125rem, supporting text at 0.875rem. Inter is loaded at 400, 600 and 700 so bold text renders as a real weight rather than a synthesized one.
+
+**Color.** All color is defined as CSS custom properties in `App.css`, with a full set of dark-mode overrides driven by `prefers-color-scheme`. No component stylesheet contains a raw hex or rgb value, so the palette can only change in one place. Each sport tints the page background with a subtle court-line motif.
+
+**Action colors are consistent across both features.** Three shared button classes carry every action in the app:
+
+| Class            | Used for                      | Appearance                          |
+| ---------------- | ----------------------------- | ----------------------------------- |
+| `.btn-primary`   | Save, submit, post, join, add | Filled accent                       |
+| `.btn-secondary` | Cancel, clear, log out, edit  | Outlined neutral                    |
+| `.btn-danger`    | Delete                        | Filled red, with its own focus ring |
+
+A delete button looks the same on a game card as on a log entry, and cancel looks the same on both forms. Every text and background pair meets WCAG AA contrast in both light and dark mode.
+
+**Hierarchy.** Each page opens with its `h1` and primary action at the top left, filters below that, then content. Statistics lead with the number and follow with the label.
 
 ## Accessibility
 
 - A "Skip to main content" link is the first thing on every page
-- Focus moves to the page content when you change pages, and every page has its own title
-- Every form field has a label, and skill levels have short hints that screen readers read out
-- Success and error messages are announced to screen readers
-- A visible focus ring on every link and button
+- Semantic landmarks throughout: `header`, `nav`, `main`, `footer`, `section`, `article`. One `h1` per page and no skipped heading levels
+- Focus moves to the page content when you change pages, and every page sets its own document title
+- Every form field has a real `<label>`; skill levels have hints that screen readers read out
+- Every action is a real `<button>` or `<Link>` — no clickable divs or spans
+- Success, error and in-progress messages are announced through live regions, including while a delete is running
+- A visible focus ring on every link and button; the whole app is operable by keyboard alone
+- Both charts carry `role="img"` and a descriptive label, and the same data is available as a table
 - WCAG AA color contrast in light and dark mode
 - Mobile-first layout with no sideways scrolling
+
+**Testing.** Verified with Chrome Lighthouse (Accessibility) and the axe DevTools extension on every page, signed in.
+
+## Usability study
+
+Each team member ran moderated sessions with three participants, six in total, using the same four tasks: sign in, find a game, post a game, and log a played game. Participants were graduate students and young professionals in the Boston area, with a range of comfort levels using websites, and none had seen the app before. Sessions were recorded with consent. The full reports were submitted with the assignment.
+
+We sat with each participant, gave them the tasks without guidance, and noted every point where they hesitated, took a wrong turn, or asked a question. Each issue below came from watching someone struggle with it, not from our own guesses.
+
+### What we found and what we changed
+
+| What we found                                                                                           | Seen by | What we changed                                                                                          |
+| ------------------------------------------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------- |
+| Participants found a game they liked but had no way to join it or see how many players were coming      | 3 of 3  | Join and Leave buttons on every card, with a live spots-left count                                       |
+| After posting a game, nothing confirmed it worked; filters also reset after editing, losing their place | 3 of 3  | Confirmation messages on both features, and filters and page now live in the URL so they survive editing |
+| The login page didn't show the demo account, so participants got stuck at the first task                | 1 of 3  | Demo login shown on both the login page and the home page                                                |
+| Filters didn't look interactive, so they were scrolled past                                             | 1 of 3  | Styled as labelled dropdowns under a clear heading                                                       |
+| Small light-gray text was hard to read                                                                  | 1 of 3  | Raised contrast; all text now meets WCAG AA                                                              |
+| Participants couldn't tell what separated Player Log from My Stats                                      | 2 of 3  | Each page explains its purpose, and the home page describes both                                         |
+| The monthly chart was hard to read at a glance                                                          | 2 of 3  | The same data is now also available as a table under the chart                                           |
+
+Deliberately not changed before the deadline: attendee names on a game card (the count is shown instead), and replacing the browser's delete confirmation with an in-page dialog. Both were low-frequency findings and are noted as future work in the reports.
 
 ## Tech stack
 
