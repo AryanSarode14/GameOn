@@ -12,7 +12,8 @@ GameOn helps Boston players find pickup basketball, soccer, tennis, volleyball a
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Live site       | https://gameon-2ucs.onrender.com                                                                                                                  |
 | Design document | [docs/design-document.pdf](docs/design-document.pdf)                                                                                              |
-| Demo video      | [Watch on YouTube](https://www.youtube.com/watch?v=dkBTqAJpv5Y)                                                                                   |
+| Demo video      | [Watch on YouTube](https://youtu.be/Mdh5oD9rtQo)
+|
 | Slides          | [Google Slides](https://docs.google.com/presentation/d/1aBiUPgfA5-VDxHJTkpT-aQJwcgvXqwraVT5oYH9HuUY/edit?usp=sharing)                             |
 | Class           | [CS5610 Web Development](https://johnguerra.co/classes/webDevelopment_online_fall_2026/), Northeastern University, Prof. John Alexis Guerra Gomez |
 
